@@ -3,30 +3,31 @@
     <label
       class="markdown-editor__label"
       :for="inputId"
-      >{{ displayLabel }}</label
-    >
-    <MarkdownToolbar
-      :active="activeFormats"
-      :allow-images="canUploadImages"
-      :table="tableContext"
-      @action="handleAction"
-    />
-    <textarea
-      :id="inputId"
-      ref="textareaRef"
-      class="markdown-editor__input"
-      :value="modelValue"
-      name="content"
-      rows="18"
-      spellcheck="true"
-      :aria-describedby="hintId"
-      @input="handleInput"
-      @keydown="handleKeydown"
-      @select="syncSelection"
-      @keyup="syncSelection"
-      @click="syncSelection"
-      @focus="syncSelection"
-    ></textarea>
+    >{{ displayLabel }}</label>
+    <div class="markdown-editor__field">
+      <MarkdownToolbar
+        :active="activeFormats"
+        :allow-images="canUploadImages"
+        :table="tableContext"
+        @action="handleAction"
+      />
+      <textarea
+        :id="inputId"
+        ref="textareaRef"
+        class="markdown-editor__input"
+        :value="modelValue"
+        name="content"
+        rows="18"
+        spellcheck="true"
+        :aria-describedby="hintId"
+        @input="handleInput"
+        @keydown="handleKeydown"
+        @select="syncSelection"
+        @keyup="syncSelection"
+        @click="syncSelection"
+        @focus="syncSelection"
+      ></textarea>
+    </div>
     <p
       :id="hintId"
       class="hint"
@@ -251,9 +252,8 @@ function fitTextareaHeight(): void {
   mirror.value = textarea.value;
   const contentHeight = mirror.scrollHeight;
 
-  textarea.style.height = `${
-    contentHeight + lineHeight * EDITOR_EXTRA_LINES + borderBlock
-  }px`;
+  textarea.style.height = `${contentHeight + lineHeight * EDITOR_EXTRA_LINES + borderBlock
+    }px`;
 }
 
 function getCaretMirror(textarea: HTMLTextAreaElement): HTMLDivElement {
@@ -416,7 +416,7 @@ function applyEdit(result: EditResult): void {
     suffix < oldValue.length - prefix &&
     suffix < newValue.length - prefix &&
     oldValue[oldValue.length - 1 - suffix] ===
-      newValue[newValue.length - 1 - suffix]
+    newValue[newValue.length - 1 - suffix]
   ) {
     suffix += 1;
   }
@@ -790,7 +790,18 @@ defineExpose({ focusEnd } satisfies MarkdownEditorExposed);
   font-weight: 600;
 }
 
+.markdown-editor__field {
+  position: relative;
+  border-radius: 0.375rem;
+}
+
+.markdown-editor__field:has(.markdown-editor__input:focus) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 .markdown-editor__input {
+  display: block;
   inline-size: 100%;
   min-block-size: 18rem;
   padding: 0.75rem;
@@ -804,6 +815,14 @@ defineExpose({ focusEnd } satisfies MarkdownEditorExposed);
   font-size: 0.9375rem;
   line-height: 1.6;
   resize: vertical;
+}
+
+@supports selector(:has(*)) {
+
+  .markdown-editor__input:focus,
+  .markdown-editor__input:focus-visible {
+    outline: none;
+  }
 }
 
 .markdown-editor .hint {
