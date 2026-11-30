@@ -47,6 +47,7 @@ export default {
     label: 'Search documents',
     placeholder: 'Search by title or #anchor',
     tags: 'Filter by tags',
+    activeLists: 'Active lists',
     showArchived: 'Show archived',
     noResultsTitle: 'No results',
     noResultsHint: 'Try another query or different tags.',

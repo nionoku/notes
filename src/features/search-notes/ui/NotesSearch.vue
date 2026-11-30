@@ -45,14 +45,24 @@
         </template>
       </div>
     </template>
-    <label class="notes-search__archive">
-      <input
-        type="checkbox"
-        :checked="showArchived"
-        @change="handleShowArchivedChange"
-      />
-      {{ t('search.showArchived') }}
-    </label>
+    <div class="notes-search__filters">
+      <label class="notes-search__filter">
+        <input
+          type="checkbox"
+          :checked="showArchived"
+          @change="handleShowArchivedChange"
+        />
+        {{ t('search.showArchived') }}
+      </label>
+      <label class="notes-search__filter">
+        <input
+          type="checkbox"
+          :checked="showActiveLists"
+          @change="handleShowActiveListsChange"
+        />
+        {{ t('search.activeLists') }}
+      </label>
+    </div>
   </form>
 </template>
 
@@ -71,12 +81,14 @@ const props = defineProps<{
   tags: readonly string[];
   selectedTags: readonly string[];
   showArchived: boolean;
+  showActiveLists: boolean;
 }>();
 
 const emit = defineEmits<{
   'update:query': [value: string];
   'toggle-tag': [tag: string];
   'update:showArchived': [value: boolean];
+  'update:showActiveLists': [value: boolean];
 }>();
 
 const { t } = useI18n();
@@ -103,6 +115,13 @@ function handleShowArchivedChange(event: Event): void {
     emit('update:showArchived', input.checked);
   }
 }
+
+function handleShowActiveListsChange(event: Event): void {
+  const input = event.target;
+  if (input instanceof HTMLInputElement) {
+    emit('update:showActiveLists', input.checked);
+  }
+}
 </script>
 
 <style scoped>
@@ -126,15 +145,21 @@ function handleShowArchivedChange(event: Event): void {
   font: inherit;
 }
 
-.notes-search__archive {
+.notes-search__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  justify-self: start;
+}
+
+.notes-search__filter {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  justify-self: start;
   font-size: 0.875rem;
 }
 
-.notes-search__archive input {
+.notes-search__filter input {
   inline-size: auto;
   accent-color: var(--color-accent);
 }

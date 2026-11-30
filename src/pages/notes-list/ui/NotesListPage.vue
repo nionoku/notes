@@ -36,9 +36,11 @@
           :tags="availableTags"
           :selected-tags="selectedTags"
           :show-archived="showArchived"
+          :show-active-lists="showActiveLists"
           @update:query="updateQuery"
           @toggle-tag="toggleTag"
           @update:show-archived="updateShowArchived"
+          @update:show-active-lists="updateShowActiveLists"
         />
 
         <template v-if="isAnchorMode">
@@ -106,6 +108,7 @@ import NoteCard from '@/entities/note/ui/NoteCard.vue';
 import NotesSearch from '@/features/search-notes/ui/NotesSearch.vue';
 import { searchDocuments } from '@/features/search-notes/model/search-notes';
 import { useNotesStore } from '@/entities/note/model/note-store';
+import { getTaskListStatus } from '@/entities/note/model/note-task-list';
 import { useDriveSyncStore } from '@/features/sync-drive/model/drive-sync-store';
 import { createDocumentRoute, noteRoute } from '@/shared/lib/urls';
 
@@ -116,10 +119,19 @@ const { t } = useI18n();
 const query = ref('');
 const selectedTags = ref<string[]>([]);
 const showArchived = ref(false);
+const showActiveLists = ref(false);
 const visibleNotes = computed(() =>
-  notesStore.sortedNotes.filter(note =>
-    showArchived.value ? note.state === 'archived' : note.state === 'active',
-  ),
+  notesStore.sortedNotes.filter(note => {
+    const stateMatches = showArchived.value
+      ? note.state === 'archived'
+      : note.state === 'active';
+    if (!stateMatches) {
+      return false;
+    }
+    return (
+      !showActiveLists.value || getTaskListStatus(note.body) === 'incomplete'
+    );
+  }),
 );
 const availableTags = computed(() => {
   const tags = new Set<string>();
@@ -169,6 +181,10 @@ function updateQuery(value: string): void {
 
 function updateShowArchived(value: boolean): void {
   showArchived.value = value;
+}
+
+function updateShowActiveLists(value: boolean): void {
+  showActiveLists.value = value;
 }
 
 function toggleTag(tag: string): void {

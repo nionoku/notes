@@ -47,6 +47,7 @@ export default {
     label: 'Поиск по документам',
     placeholder: 'Поиск по названию или #якорю',
     tags: 'Фильтр по тегам',
+    activeLists: 'Активные списки',
     showArchived: 'Показать архивные',
     noResultsTitle: 'Ничего не найдено',
     noResultsHint: 'Измените запрос или выберите другие теги.',
