@@ -87,6 +87,7 @@ import { useI18n } from 'vue-i18n';
 import ImageDialog from '@/features/insert-image/ui/ImageDialog.vue';
 import DocumentLinkDialog from '@/features/insert-document-link/ui/DocumentLinkDialog.vue';
 import LinkDialog from '@/features/insert-link/ui/LinkDialog.vue';
+import type { MarkdownEditorExposed } from '@/widgets/markdown-editor/model/markdown-editor-exposed';
 import type { ToolbarAction } from '@/widgets/markdown-editor/model/toolbar-actions';
 import {
   addTableColumnRight,
@@ -351,6 +352,18 @@ function scheduleTextareaFit(): void {
     fitTextareaHeight();
     centerTextareaCaret();
   });
+}
+
+function focusEnd(): void {
+  const textarea = textareaRef.value;
+  if (!textarea) {
+    return;
+  }
+  textarea.focus({ preventScroll: true });
+  const end = textarea.value.length;
+  textarea.setSelectionRange(end, end);
+  syncSelection();
+  scheduleTextareaFit();
 }
 
 function syncSelection(): void {
@@ -757,6 +770,8 @@ onBeforeUnmount(() => {
   caretMirror?.remove();
   caretMirror = null;
 });
+
+defineExpose({ focusEnd } satisfies MarkdownEditorExposed);
 </script>
 
 <style scoped>

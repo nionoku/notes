@@ -65,7 +65,7 @@
             required
             :aria-describedby="titleHintId"
             :aria-invalid="titleInvalid"
-            autofocus
+            :autofocus="isCreate"
             @input="handleTitleInput"
           />
           <p
@@ -180,6 +180,7 @@
         </fieldset>
 
         <MarkdownEditor
+          ref="editorRef"
           v-model="body"
           :document-path="editorDocumentPath"
           :allow-images="true"
@@ -285,6 +286,7 @@ import {
 } from '@/shared/lib/date';
 import { replaceLegacyDocumentLinks } from '@/shared/lib/document-links';
 import { tagHue } from '@/shared/lib/tag-color';
+import type { MarkdownEditorExposed } from '@/widgets/markdown-editor/model/markdown-editor-exposed';
 import MarkdownEditor from '@/widgets/markdown-editor/ui/MarkdownEditor.vue';
 import AppIcon from '@/shared/ui/AppIcon.vue';
 import AppDialog from '@/shared/ui/AppDialog.vue';
@@ -319,6 +321,7 @@ const titleError = ref<string | null>(null);
 const tagError = ref<string | null>(null);
 const dueError = ref<string | null>(null);
 const titleInput = ref<HTMLInputElement | null>(null);
+const editorRef = ref<MarkdownEditorExposed | null>(null);
 const newTagInput = ref<HTMLInputElement | null>(null);
 const dueInput = ref<HTMLInputElement | null>(null);
 const dueEnabled = ref(false);
@@ -420,7 +423,7 @@ function initialize(): void {
   dueValue.value = current.dueAt ? toDateTimeLocal(current.dueAt) : '';
   initialSnapshot.value = currentSnapshot();
   initialized.value = true;
-  void nextTick(() => titleInput.value?.focus());
+  void nextTick(() => editorRef.value?.focusEnd());
 }
 
 watch(
