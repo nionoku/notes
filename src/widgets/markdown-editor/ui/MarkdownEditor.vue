@@ -3,7 +3,8 @@
     <label
       class="markdown-editor__label"
       :for="inputId"
-    >{{ displayLabel }}</label>
+      >{{ displayLabel }}</label
+    >
     <div class="markdown-editor__field">
       <MarkdownToolbar
         :active="activeFormats"
@@ -252,8 +253,9 @@ function fitTextareaHeight(): void {
   mirror.value = textarea.value;
   const contentHeight = mirror.scrollHeight;
 
-  textarea.style.height = `${contentHeight + lineHeight * EDITOR_EXTRA_LINES + borderBlock
-    }px`;
+  textarea.style.height = `${
+    contentHeight + lineHeight * EDITOR_EXTRA_LINES + borderBlock
+  }px`;
 }
 
 function getCaretMirror(textarea: HTMLTextAreaElement): HTMLDivElement {
@@ -416,7 +418,7 @@ function applyEdit(result: EditResult): void {
     suffix < oldValue.length - prefix &&
     suffix < newValue.length - prefix &&
     oldValue[oldValue.length - 1 - suffix] ===
-    newValue[newValue.length - 1 - suffix]
+      newValue[newValue.length - 1 - suffix]
   ) {
     suffix += 1;
   }
@@ -780,11 +782,6 @@ defineExpose({ focusEnd } satisfies MarkdownEditorExposed);
   flex-direction: column;
 }
 
-/* Запас снизу, чтобы последнюю строку тоже можно было держать по центру. */
-.markdown-editor:focus-within {
-  padding-block-end: 40vh;
-}
-
 .markdown-editor__label {
   margin-block-end: 0.35rem;
   font-weight: 600;
@@ -818,7 +815,6 @@ defineExpose({ focusEnd } satisfies MarkdownEditorExposed);
 }
 
 @supports selector(:has(*)) {
-
   .markdown-editor__input:focus,
   .markdown-editor__input:focus-visible {
     outline: none;
