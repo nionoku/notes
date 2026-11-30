@@ -211,6 +211,8 @@ export default {
     openWithCaption: 'Открыть изображение: {caption}',
   },
   task: {
+    list: 'Список дел',
+    listComplete: 'Список дел: все задачи выполнены',
     checkbox: 'Задача {number}',
   },
   exportArchive: {

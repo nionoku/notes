@@ -7,6 +7,12 @@
       <template v-if="isArchived">
         <ArchivedMark :size="16" />
       </template>
+      <template v-if="hasTaskList">
+        <TaskListMark
+          :complete="taskListComplete"
+          :size="16"
+        />
+      </template>
       <RouterLink :to="href">{{ note.title }}</RouterLink>
     </h2>
     <template v-if="hasDates">
@@ -48,10 +54,12 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import type { Note } from '@/entities/note/model/note-types';
+import { getTaskListStatus } from '@/entities/note/model/note-task-list';
 import NoteDates from '@/entities/note/ui/NoteDates.vue';
 import NoteTags from '@/entities/note/ui/NoteTags.vue';
 import ImportedMark from '@/shared/ui/ImportedMark.vue';
 import ArchivedMark from '@/entities/note/ui/ArchivedMark.vue';
+import TaskListMark from '@/entities/note/ui/TaskListMark.vue';
 import AppIcon from '@/shared/ui/AppIcon.vue';
 import { formatDateTime } from '@/shared/lib/date';
 import { documentDirPath } from '@/entities/note/model/note-path';
@@ -65,6 +73,9 @@ const { t } = useI18n();
 const href = computed(() => noteRoute(props.note.id));
 const isArchived = computed(() => props.note.state === 'archived');
 const hasImported = computed(() => props.note.imported);
+const taskListStatus = computed(() => getTaskListStatus(props.note.body));
+const hasTaskList = computed(() => taskListStatus.value !== 'none');
+const taskListComplete = computed(() => taskListStatus.value === 'complete');
 const hasDates = computed(() =>
   Boolean(props.note.createdAt || props.note.modifiedAt),
 );

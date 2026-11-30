@@ -207,6 +207,8 @@ export default {
     openWithCaption: 'Open image: {caption}',
   },
   task: {
+    list: 'Task list',
+    listComplete: 'Task list: all tasks completed',
     checkbox: 'Task {number}',
   },
   exportArchive: {

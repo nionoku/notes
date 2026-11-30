@@ -24,6 +24,9 @@
               <template v-if="note.imported">
                 <ImportedMark />
               </template>
+              <template v-if="hasTaskList">
+                <TaskListMark :complete="taskListComplete" />
+              </template>
               <h1 :id="headingId">
                 {{ note.title }}
               </h1>
@@ -245,10 +248,12 @@ import { downloadBlob } from '@/shared/lib/download';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useNotesStore, describeError } from '@/entities/note/model/note-store';
+import { getTaskListStatus } from '@/entities/note/model/note-task-list';
 import { useDriveSyncStore } from '@/features/sync-drive/model/drive-sync-store';
 import ShareNoteDialog from '@/features/share-note/ui/ShareNoteDialog.vue';
 import NoteDates from '@/entities/note/ui/NoteDates.vue';
 import NoteTags from '@/entities/note/ui/NoteTags.vue';
+import TaskListMark from '@/entities/note/ui/TaskListMark.vue';
 import NoteContentView from '@/widgets/note-content/ui/NoteContentView.vue';
 import AppIcon from '@/shared/ui/AppIcon.vue';
 import AppDialog from '@/shared/ui/AppDialog.vue';
@@ -333,6 +338,11 @@ function handleStatusFocusOut(event: FocusEvent): void {
 }
 
 const note = computed(() => notesStore.getById(props.id));
+const taskListStatus = computed(() =>
+  note.value ? getTaskListStatus(note.value.body) : 'none',
+);
+const hasTaskList = computed(() => taskListStatus.value !== 'none');
+const taskListComplete = computed(() => taskListStatus.value === 'complete');
 const isArchived = computed(() => note.value?.state === 'archived');
 const archiveActionLabel = computed(() =>
   isArchived.value ? t('noteView.unarchive') : t('noteView.archive'),
