@@ -104,8 +104,8 @@
 import { computed, onMounted, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import NoteCard from '@/entities/note/ui/NoteCard.vue';
-import NotesSearch from '@/features/search-notes/ui/NotesSearch.vue';
+import NoteCard from '@/entities/note/ui/NoteCard/NoteCard.vue';
+import NotesSearch from '@/features/search-notes/ui/NotesSearch/NotesSearch.vue';
 import { searchDocuments } from '@/features/search-notes/model/search-notes';
 import { useNotesStore } from '@/entities/note/model/note-store';
 import { getTaskListStatus } from '@/entities/note/model/note-task-list';

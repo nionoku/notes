@@ -107,7 +107,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { DocumentExistsError } from '@/entities/note/api/note-repository';
 import { useNotesStore } from '@/entities/note/model/note-store';
 import type { Note } from '@/entities/note/model/note-types';
-import NoteTags from '@/entities/note/ui/NoteTags.vue';
+import NoteTags from '@/entities/note/ui/NoteTags/NoteTags.vue';
 import {
   decodeSharedNote,
   prepareSharedNoteImport,

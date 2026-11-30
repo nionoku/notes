@@ -63,17 +63,10 @@
             autocomplete="off"
             maxlength="120"
             required
-            :aria-describedby="titleHintId"
             :aria-invalid="titleInvalid"
             :autofocus="isCreate"
             @input="handleTitleInput"
           />
-          <p
-            :id="titleHintId"
-            class="hint"
-          >
-            {{ t('noteEdit.titleHint') }}
-          </p>
         </div>
 
         <fieldset class="note-form__fieldset">
@@ -287,9 +280,9 @@ import {
 import { replaceLegacyDocumentLinks } from '@/shared/lib/document-links';
 import { tagHue } from '@/shared/lib/tag-color';
 import type { MarkdownEditorExposed } from '@/widgets/markdown-editor/model/markdown-editor-exposed';
-import MarkdownEditor from '@/widgets/markdown-editor/ui/MarkdownEditor.vue';
-import AppIcon from '@/shared/ui/AppIcon.vue';
-import AppDialog from '@/shared/ui/AppDialog.vue';
+import MarkdownEditor from '@/widgets/markdown-editor/ui/MarkdownEditor/MarkdownEditor.vue';
+import AppIcon from '@/shared/ui/AppIcon/AppIcon.vue';
+import AppDialog from '@/shared/ui/AppDialog/AppDialog.vue';
 import { noteRoute, notesListRoute } from '@/shared/lib/urls';
 
 const props = defineProps<{
@@ -368,7 +361,6 @@ const tagItems = computed(() =>
     style: { '--tag-hue': String(tagHue(tag)) },
   })),
 );
-const titleHintId = `${fieldId}-title-hint`;
 const tagHintId = `${fieldId}-tag-hint`;
 
 function readInheritedTags(value: unknown): string[] {

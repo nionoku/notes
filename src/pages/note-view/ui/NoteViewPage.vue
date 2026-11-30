@@ -250,14 +250,14 @@ import { useRoute, useRouter } from 'vue-router';
 import { useNotesStore, describeError } from '@/entities/note/model/note-store';
 import { getTaskListStatus } from '@/entities/note/model/note-task-list';
 import { useDriveSyncStore } from '@/features/sync-drive/model/drive-sync-store';
-import ShareNoteDialog from '@/features/share-note/ui/ShareNoteDialog.vue';
-import NoteDates from '@/entities/note/ui/NoteDates.vue';
-import NoteTags from '@/entities/note/ui/NoteTags.vue';
-import TaskListMark from '@/entities/note/ui/TaskListMark.vue';
-import NoteContentView from '@/widgets/note-content/ui/NoteContentView.vue';
-import AppIcon from '@/shared/ui/AppIcon.vue';
-import AppDialog from '@/shared/ui/AppDialog.vue';
-import ImportedMark from '@/shared/ui/ImportedMark.vue';
+import ShareNoteDialog from '@/features/share-note/ui/ShareNoteDialog/ShareNoteDialog.vue';
+import NoteDates from '@/entities/note/ui/NoteDates/NoteDates.vue';
+import NoteTags from '@/entities/note/ui/NoteTags/NoteTags.vue';
+import TaskListMark from '@/entities/note/ui/TaskListMark/TaskListMark.vue';
+import NoteContentView from '@/widgets/note-content/ui/NoteContentView/NoteContentView.vue';
+import AppIcon from '@/shared/ui/AppIcon/AppIcon.vue';
+import AppDialog from '@/shared/ui/AppDialog/AppDialog.vue';
+import ImportedMark from '@/shared/ui/ImportedMark/ImportedMark.vue';
 import { editNoteRoute, noteUrl, notesListRoute } from '@/shared/lib/urls';
 
 const props = defineProps<{

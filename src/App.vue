@@ -17,8 +17,8 @@ import { onMounted } from 'vue';
 
 import { useNotesStore } from '@/entities/note/model/note-store';
 import { useDriveSyncStore } from '@/features/sync-drive/model/drive-sync-store';
-import AppHeader from '@/widgets/app-header/ui/AppHeader.vue';
-import AppUpdatePrompt from '@/features/pwa-update/ui/AppUpdatePrompt.vue';
+import AppHeader from '@/widgets/app-header/ui/AppHeader/AppHeader.vue';
+import AppUpdatePrompt from '@/features/pwa-update/ui/AppUpdatePrompt/AppUpdatePrompt.vue';
 
 const notesStore = useNotesStore();
 const syncStore = useDriveSyncStore();

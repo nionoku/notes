@@ -119,7 +119,6 @@ export default {
     newTitle: 'New note',
     editTitle: 'Edit note',
     title: 'Title',
-    titleHint: 'The title is shown in the note and used in its public URL.',
     newTag: 'Add tag',
     newTagPlaceholder: 'e.g. repairs',
     dueLegend: 'Control date',
