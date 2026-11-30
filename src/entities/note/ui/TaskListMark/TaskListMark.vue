@@ -7,7 +7,7 @@
     :title="label"
   >
     <AppIcon
-      name="checkbox-list"
+      :name="complete ? 'list-done' : 'checkbox-list'"
       :size="size"
     />
   </span>
@@ -39,6 +39,6 @@ const label = computed(() => t(complete ? 'task.listComplete' : 'task.list'));
 }
 
 .task-list-mark--complete {
-  color: var(--color-success);
+  color: var(--color-muted);
 }
 </style>

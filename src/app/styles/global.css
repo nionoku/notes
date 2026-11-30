@@ -11,6 +11,7 @@
   --color-danger: #d93025;
   --color-success: #188038;
   --color-warning: #b06000;
+  --color-orange: #e8710a;
   --color-info: #1a73e8;
   --color-focus: #1a73e8;
   --font-sans: system-ui, -apple-system, "Segoe UI", roboto, "Helvetica Neue", arial, sans-serif;
@@ -38,6 +39,7 @@
     --color-danger: #f28b82;
     --color-success: #81c995;
     --color-warning: #fdd663;
+    --color-orange: #ffb74d;
     --color-info: #8ab4f8;
     --color-focus: #8ab4f8;
     --tag-saturation: 55%;
