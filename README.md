@@ -28,8 +28,12 @@ The app is deployed at:
    are in [`.sync-services/drive/README.md`](.sync-services/drive/README.md).
 2. Deploy it with **Execute as: Me** and **Who has access: Anyone**, then copy
    the Web App URL ending in `/exec`.
-3. In the app open the **⋯** menu → **Enter access token**, and paste the Web App
-   URL and the `SYNC_TOKEN` from the Apps Script project.
+3. Apply the connection settings using one of these methods:
+   - **From the deployment log:** after running `setupSyncAndDeploy`, open the
+     `CONNECT_URL` from the Apps Script execution log. The app will save the
+     Web App URL and `SYNC_TOKEN` and remove them from the address bar.
+   - **Manually:** in the app open the **⋯** menu → **Enter access token**, and
+     paste the Web App URL and the `SYNC_TOKEN` from the Apps Script project.
 4. Run sync from the same menu. Notes are stored in the `Notes Sync` folder on
    Google Drive.
 
