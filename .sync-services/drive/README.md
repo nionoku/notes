@@ -1,94 +1,128 @@
-# Google Apps Script: синхронизация Notes с Google Drive
+# Google Apps Script: syncing Notes with Google Drive
 
-Скрипт хранит файлы заметок в папке `Notes Sync` на Google Drive владельца
-скрипта. PWA общается с ним через iframe-мост `Bridge.html`, поэтому CORS
-не требуется.
+The script stores note files in the `Notes Sync` folder on the script owner's
+Google Drive. The PWA communicates with it through the `Bridge.html` iframe
+bridge, so CORS is not required.
 
-## Развёртывание
+## Deployment
 
-1. Откройте [script.google.com](https://script.google.com/) и создайте новый
-   проект.
-2. Перенесите в проект:
-   - `Code.gs` — серверные функции;
-   - `Bridge.html` — мост для `google.script.run`;
-   - `appsscript.json` — манифест (можно добавить через «Настройки проекта →
-     Показывать файл манифеста»).
-3. В «Настройках проекта → Свойства скрипта» создайте свойство:
-   - `SYNC_TOKEN` — длинная случайная строка (например, UUID).
-   Либо запустите функцию `setupSync()` и скопируйте токен из журнала.
-4. Разверните: **Развернуть → Новое развёртывание → Web App**.
-   - Execute as: **Me**
-   - Who has access: **Anyone**
-5. Скопируйте URL вида
-   `https://script.google.com/macros/s/.../exec`.
+1. Open [script.google.com](https://script.google.com/) and create a new project.
+2. Add the following files to the project:
+   - `Code.gs` — server-side functions;
+   - `Bridge.html` — bridge for `google.script.run`;
+   - `appsscript.json` — manifest (enable "Project Settings → Show
+     `appsscript.json` manifest file" if needed).
+3. In "Project Settings → Script Properties", create a property:
+   - `SYNC_TOKEN` — a long random string (for example, a UUID).
+   You can also run `setupSync()` and copy the token from the execution log.
+4. Deploy the Web App using one of the methods below.
 
-## Подключение в приложении
+### Automatic deployment
 
-В приложении откройте меню «⋯» → «Ввести токен доступа» и укажите URL и токен.
+1. In the [Google Cloud Console](https://console.cloud.google.com/), open the
+   project linked to Apps Script and enable the **Apps Script API**.
+2. In the Apps Script editor, select the `setupSyncAndDeploy` function and run
+   it. On the first run, grant access to Drive and the Apps Script API.
+3. The execution log will show:
 
-Либо передайте параметры ссылкой:
+   ```text
+   SYNC_TOKEN=...
+   WEB_APP_URL=https://script.google.com/macros/s/.../exec
+   CONNECT_URL=https://nionoku.github.io/notes/?drive_token=...&drive_url=...
+   ```
+
+   Open `CONNECT_URL` — the app will save the URL and token and remove them
+   from the address bar.
+
+   The default base URL is `https://nionoku.github.io/notes/`. If the app is
+   hosted elsewhere, pass the base URL as the second argument:
+
+   ```js
+   setupSyncAndDeploy(false, 'https://example.com/notes/');
+   ```
+
+The function creates a new version and a new Web App deployment. The current
+token is reused; to issue a new one, call `setupSyncAndDeploy(true)`.
+
+### Manual deployment
+
+Use **Deploy → New deployment → Web App**:
+
+- Execute as: **Me**
+- Who has access: **Anyone**
+
+Copy the URL that looks like
+`https://script.google.com/macros/s/.../exec`.
+
+## Connecting from the app
+
+In the app, open the "⋯" menu → "Enter access token" and provide the URL and
+token.
+
+You can also pass the parameters in a link:
 
 ```text
 https://your-notes.example/?drive_token=TOKEN&drive_url=https://script.google.com/macros/s/.../exec
 ```
 
-После открытия токен сохраняется в браузере и удаляется из адресной строки.
+After the page opens, the token is saved in the browser and removed from the
+address bar.
 
-## Удаление
+## Deletion
 
-Удаление архивной заметки не стирает данные на Google Drive. Директория
-заметки `<id>/` переименовывается в `~<id>/` и больше не попадает в
-манифест синхронизации вместе со всеми вложениями. Для этого нужна новая
-версия Web App с методом `delete`.
+Deleting an archived note does not erase its data on Google Drive. The note
+directory `<id>/` is renamed to `~<id>/` and no longer appears in the sync
+manifest together with all its attachments. This requires a new Web App version
+with the `delete` method.
 
-## Что попадает в манифест
+## What goes into the manifest
 
-В манифест входят только директории заметок с 32-символьным hex-ID и их
-содержимое. Файлы и папки, начинающиеся с `.` или `~`, игнорируются.
+Only note directories with a 32-character hex ID and their contents are
+included in the manifest. Files and folders starting with `.` or `~` are
+ignored.
 
-## Ограничения
+## Limitations
 
-- Файлы больше 8 МБ не синхронизируются.
-- Удаления не распространяются: локально отсутствующий файл будет скачан,
-  удалённый на сервере — загружен заново.
-- При одновременном изменении файла на двух устройствах побеждает более новая
-  версия, а число конфликтов показывается в статусе.
-- Apps Script имеет суточные квоты и ограничение времени выполнения около
-  6 минут. Для обычной базы заметок этого достаточно; большие видео и
-  архивы лучше хранить отдельно.
-- Токен — это фактически пароль к вашему Web App. Не публикуйте ссылку
-  с `drive_token`, используйте длинное случайное значение и при необходимости
-  перевыпускайте его через свойство `SYNC_TOKEN`.
+- Files larger than 8 MB are not synced.
+- Deletions do not propagate: a file missing locally will be downloaded again,
+  and a file deleted on the server will be uploaded again.
+- If a file is modified on two devices at the same time, the more recently
+  modified version wins, and the sync status shows the number of conflicts.
+- Apps Script has daily quotas and a maximum execution time of about 6 minutes.
+  This is enough for a typical notes database; store large videos and archives
+  separately.
+- The token is effectively a password for your Web App. Do not publish a link
+  containing `drive_token`, use a long random value, and rotate it through the
+  `SYNC_TOKEN` property when necessary.
 
-## Если приложение пишет «Не удалось подключиться к Apps Script»
+## If the app reports "Could not connect to Apps Script"
 
-Это таймаут iframe-моста: страница `Bridge.html` не загрузилась или не
-отправила сообщение `ready`.
+This is an iframe bridge timeout: the `Bridge.html` page did not load or did not
+send the `ready` message.
 
-1. Откройте URL Web App в новой вкладке, добавив `?action=bridge`:
+1. Open the Web App URL in a new tab with `?action=bridge` appended:
 
    ```text
    https://script.google.com/macros/s/.../exec?action=bridge
    ```
 
-   Должна открыться страница **Notes Sync Bridge** со статусом **Connected**.
-   Если открывается вход Google, 404 или ошибка скрипта — проблема в
-   развёртывании, а не в приложении.
+   The **Notes Sync Bridge** page should open and show **Connected**. If you see
+   a Google sign-in page, a 404, or a script error, the problem is in the
+   deployment rather than in the app.
 
-2. В Apps Script откройте **Развернуть → Управление развёртываниями**,
-   нажмите на карандаш и выберите **Новая версия**. Просто сохранить проект
-   недостаточно — Web App работает с опубликованной версией.
+2. In Apps Script, open **Deploy → Manage deployments**, click the pencil icon,
+   and choose **New version**. Saving the project alone is not enough — the Web
+   App runs a published version.
 
-3. Проверьте настройки развёртывания:
+3. Check the deployment settings:
    - **Execute as**: `Me`;
-   - **Who has access**: `Anyone` (не «Anyone with Google account»).
+   - **Who has access**: `Anyone` (not "Anyone with a Google account").
 
-4. Убедитесь, что в проекте есть файл `Bridge.html`, а в `Code.gs` —
-   функция `doGet` с `XFrameOptionsMode.ALLOWALL`.
+4. Make sure the project contains the `Bridge.html` file and that `Code.gs` has
+   a `doGet` function with `XFrameOptionsMode.ALLOWALL`.
 
-5. Скопируйте URL именно из **Web App** и убедитесь, что он заканчивается
-   на `/exec`, а не на `/dev`.
+5. Copy the URL specifically from the **Web App** and verify that it ends with
+   `/exec`, not `/dev`.
 
-6. Если страница моста открывается, но приложение всё равно не подключается,
-   проверьте блокировку сторонних iframe/cookies в браузере или расширения
-   приватности. Попробуйте открыть приложение в другом браузере.
+6. If the bridge page opens but the app still cannot connect, check third-party
+   iframe/cookie blocking, privacy extensions, or try a different browser.

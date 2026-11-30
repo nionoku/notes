@@ -6,6 +6,7 @@
  */
 
 const ROOT_FOLDER_NAME = 'Notes Sync';
+const DEFAULT_NOTES_APP_URL = 'https://nionoku.github.io/notes/';
 const MAX_SYNC_BYTES = 8 * 1024 * 1024;
 const TOKEN_PROPERTY = 'SYNC_TOKEN';
 const HASH_DIRECTORY_PATTERN = /^[0-9a-f]{32}$/i;
@@ -59,11 +60,123 @@ function bridge(requestJson) {
 
 /** Создаёт токен и печатает его в журнал выполнения. */
 function setupSync() {
-  const properties = PropertiesService.getScriptProperties();
-  if (!properties.getProperty(TOKEN_PROPERTY)) {
-    properties.setProperty(TOKEN_PROPERTY, Utilities.getUuid());
+  Logger.log('SYNC_TOKEN=' + ensureSyncToken(false));
+}
+
+/**
+ * Создаёт токен, публикует новую версию Web App и печатает URL и токен.
+ *
+ * Перед первым запуском включите Apps Script API в Cloud-проекте скрипта.
+ * Повторный запуск переиспользует текущий токен; чтобы выпустить новый,
+ * вызовите setupSyncAndDeploy(true).
+ *
+ * @param {boolean=} resetToken Создать новый токен вместо существующего.
+ * @param {string=} appUrl Базовый URL приложения; по умолчанию
+ *   DEFAULT_NOTES_APP_URL.
+ * @return {{token: string, url: string, connectUrl: string,
+ *   versionNumber: number, deploymentId: string}}
+ */
+function setupSyncAndDeploy(resetToken, appUrl = DEFAULT_NOTES_APP_URL) {
+  const token = ensureSyncToken(Boolean(resetToken));
+  const targetAppUrl =
+    (appUrl || DEFAULT_NOTES_APP_URL).trim() || DEFAULT_NOTES_APP_URL;
+  const version = scriptApiRequest('/versions', {
+    description: 'Notes sync setup ' + new Date().toISOString(),
+  });
+  if (!version.versionNumber) {
+    throw new Error('Apps Script API не вернул номер версии.');
   }
-  Logger.log('SYNC_TOKEN=' + properties.getProperty(TOKEN_PROPERTY));
+  const deployment = scriptApiRequest('/deployments', {
+    versionNumber: version.versionNumber,
+    manifestFileName: 'appsscript',
+    description: 'Notes sync web app ' + new Date().toISOString(),
+  });
+
+  const webApp = (deployment.entryPoints || []).filter(function (entry) {
+    return entry.entryPointType === 'WEB_APP' && entry.webApp;
+  })[0];
+  let serviceUrl = '';
+  try {
+    serviceUrl = ScriptApp.getService().getUrl() || '';
+  } catch (error) {
+    serviceUrl = '';
+  }
+  const url =
+    (webApp && webApp.webApp && webApp.webApp.url) ||
+    (serviceUrl && serviceUrl.slice(-5) === '/exec' ? serviceUrl : '') ||
+    'https://script.google.com/macros/s/' +
+      deployment.deploymentId +
+      '/exec';
+
+  const connectUrl =
+    targetAppUrl.replace(/\/$/, '') +
+    '/?drive_token=' +
+    encodeURIComponent(token) +
+    '&drive_url=' +
+    encodeURIComponent(url);
+
+  console.log('SYNC_TOKEN=' + token);
+  console.log('WEB_APP_URL=' + url);
+  console.log('CONNECT_URL=' + connectUrl);
+  return {
+    token: token,
+    url: url,
+    connectUrl: connectUrl,
+    versionNumber: version.versionNumber,
+    deploymentId: deployment.deploymentId,
+  };
+}
+
+/**
+ * Возвращает токен из свойств скрипта, создавая его при необходимости.
+ * @param {boolean} resetToken
+ * @return {string}
+ */
+function ensureSyncToken(resetToken) {
+  const properties = PropertiesService.getScriptProperties();
+  let token = resetToken ? '' : properties.getProperty(TOKEN_PROPERTY) || '';
+  if (!token) {
+    token = Utilities.getUuid();
+    properties.setProperty(TOKEN_PROPERTY, token);
+  }
+  return token;
+}
+
+/**
+ * Выполняет запрос к Apps Script API от имени владельца скрипта.
+ * @param {string} path
+ * @param {Object} payload
+ * @return {Object}
+ */
+function scriptApiRequest(path, payload) {
+  const scriptId = ScriptApp.getScriptId();
+  const response = UrlFetchApp.fetch(
+    'https://script.googleapis.com/v1/projects/' +
+      encodeURIComponent(scriptId) +
+      path,
+    {
+      method: 'POST',
+      contentType: 'application/json',
+      headers: {Authorization: 'Bearer ' + ScriptApp.getOAuthToken()},
+      payload: JSON.stringify(payload || {}),
+      muteHttpExceptions: true,
+    },
+  );
+  const text = response.getContentText();
+  let data = {};
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch (error) {
+    data = {};
+  }
+  if (response.getResponseCode() < 200 || response.getResponseCode() >= 300) {
+    const message =
+      data && data.error && data.error.message
+        ? data.error.message
+        : text || 'HTTP ' + response.getResponseCode();
+    throw new Error('Apps Script API ' + path + ': ' + message);
+  }
+  return data;
 }
 
 function buildManifest() {
