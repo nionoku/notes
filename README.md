@@ -53,6 +53,15 @@ storage as the app. Note content is marked as untrusted data for agents, and
 create/update tools are marked as consequential. WebMCP is experimental and
 only available in supported Chromium versions and secure contexts.
 
+### Connecting an agent
+
+See [docs/webmcp.md](docs/webmcp.md) for browser requirements, enabling
+WebMCP, installing the inspector, the tool reference, examples and
+troubleshooting.
+
+WebMCP is browser-only: classic MCP clients such as Claude Desktop or Cursor
+need a separate MCP server or bridge.
+
 ## 💻 Run Locally
 
 ### Requirements
