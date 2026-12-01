@@ -37,6 +37,22 @@ The app is deployed at:
 4. Run sync from the same menu. Notes are stored in the `Notes Sync` folder on
    Google Drive.
 
+## 🤖 WebMCP for AI Agents
+
+In browsers with WebMCP support, the app registers tools that let a browser AI
+agent work with the local notes:
+
+- `list_notes` — list note summaries; use `includeArchived: true` to include
+  archived notes;
+- `get_note` — get a note by its stable ID, including the Markdown body;
+- `create_note` — create a note with a title, optional body and tags;
+- `update_note` — update the title, body and/or tags of an existing note.
+
+No local server is required: the tools run in the page and use the same OPFS
+storage as the app. Note content is marked as untrusted data for agents, and
+create/update tools are marked as consequential. WebMCP is experimental and
+only available in supported Chromium versions and secure contexts.
+
 ## 💻 Run Locally
 
 ### Requirements
