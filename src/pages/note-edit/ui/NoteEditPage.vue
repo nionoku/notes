@@ -607,7 +607,7 @@ async function handleSubmit(): Promise<void> {
       pendingAssets.value = [];
       syncAfterSave();
       allowNavigation.value = true;
-      await router.push(noteRoute(created.id));
+      await router.replace(noteRoute(created.id));
       return;
     }
 
@@ -618,7 +618,7 @@ async function handleSubmit(): Promise<void> {
     const updated = await notesStore.save(current, draft);
     syncAfterSave();
     allowNavigation.value = true;
-    await router.push(noteRoute(updated.id));
+    await router.replace(noteRoute(updated.id));
   } catch (saveError) {
     if (saveError instanceof DocumentExistsError) {
       titleError.value = describeError(saveError);
